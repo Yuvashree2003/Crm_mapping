@@ -1,0 +1,12 @@
+{
+  "created_date": "2025-08-11T09:11:06.945218+00:00",
+  "sf_object_display": "wecare__c",
+  "sf_field_display": "Created Date",
+  "sf_field_type": "datetime",
+  "model_display": "Lead",
+  "parameter_display": "Company",
+  "parameter_data_type": "VARCHAR(255)",
+  "field_row_id": "745518e2",
+  "user_id": 1,
+  "username": "aakash"
+}

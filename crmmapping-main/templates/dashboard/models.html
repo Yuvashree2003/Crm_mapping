@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Model Selection - CRM Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                <div class="mb-4 sm:mb-0">
+                    <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        <i class="fas fa-cubes mr-3"></i>Model Selection
+                    </h1>
+                    <p class="text-gray-600 mt-2">Select predefined models to use for your CRM data mapping</p>
+                </div>
+                <!-- <div class="bg-white/70 backdrop-blur-sm rounded-full px-6 py-3 border border-white/20 shadow-lg">
+                    <span class="text-sm font-medium text-gray-700">
+                        <i class="fas fa-check-circle mr-2 text-green-500"></i>
+                        {{ selected_count }} of {{ models|length }} models selected
+                    </span>
+                </div> -->
+            </div>
+        </div>
+
+        <!-- Models Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {% for model in models %}
+            <div class="model-card bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden hover:shadow-2xl transition-all duration-300 transform hover:scale-105" 
+                 data-model-id="{{ model.id }}">
+                <!-- Model Header -->
+                <div class="bg-gradient-to-r {% if model.id in selected_model_ids %}from-green-500 to-blue-500{% else %}from-gray-400 to-gray-500{% endif %} px-6 py-4 text-white relative">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold flex items-center">
+                                <i class="fas fa-cube mr-3"></i>{{ model.display_name }}
+                            </h3>
+                            {% if model.description %}
+                            <p class="text-white/80 mt-1 text-sm">{{ model.description }}</p>
+                            {% endif %}
+                        </div>
+                        <!-- <div class="selection-status">
+                            {% if model.id in selected_model_ids %}
+                            <i class="fas fa-check-circle text-2xl"></i>
+                            {% else %}
+                            <i class="fas fa-circle text-2xl text-white/40"></i>
+                            {% endif %}
+                        </div> -->
+                    </div>
+                    <div class="mt-2 text-sm opacity-90">
+                        <span class="flex items-center">
+                            <i class="fas fa-list mr-1"></i>
+                            {{ model.parameters.count }} parameters
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Model Parameters -->
+                <div class="p-6">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-cog mr-2 text-blue-500"></i>Parameters
+                    </h4>
+                    
+                    {% if model.parameters.all %}
+                        <div class="space-y-3 max-h-48 overflow-y-auto">
+                            {% for parameter in model.parameters.all %}
+                            <div class="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="font-medium text-gray-900 text-sm">{{ parameter.display_name }}</span>
+                                    {% if parameter.is_required %}
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-medium">REQUIRED</span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">{{ parameter.get_data_type_display }}</span>
+                                    <span class="text-xs text-gray-500">{{ parameter.name }}</span>
+                                </div>
+                                {% if parameter.description %}
+                                <p class="text-xs text-gray-500 mt-2">{{ parameter.description }}</p>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-cog text-2xl mb-2"></i>
+                            <p>No parameters defined</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Model Actions -->
+                <!-- <div class="px-6 pb-6">
+                    {% if model.id in selected_model_ids %}
+                    <button onclick="deselectModel({{ model.id }}, '{{ model.display_name }}')" 
+                            class="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-medium py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-times mr-2"></i>Deselect Model
+                    </button>
+                    {% else %}
+                    <button onclick="selectModel({{ model.id }}, '{{ model.display_name }}')" 
+                            class="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-medium py-3 px-4 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                        <i class="fas fa-plus mr-2"></i>Select Model
+                    </button>
+                    {% endif %}
+                </div> -->
+            </div>
+            {% endfor %}
+
+            {% if not models %}
+            <div class="col-span-full text-center py-16">
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-12 max-w-lg mx-auto">
+                    <i class="fas fa-cubes text-gray-300 text-6xl mb-6"></i>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">No models available</h3>
+                    <p class="text-gray-600">Predefined models will appear here when they are created</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Selected Models Summary -->
+        {% if selected_count > 0 %}
+        <div class="mt-12 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-gray-900 flex items-center">
+                    <i class="fas fa-check-double mr-3 text-green-500"></i>Selected Models Summary
+                </h3>
+                <div class="flex space-x-3">
+                    <button onclick="clearAllSelections()" 
+                            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors">
+                        <i class="fas fa-trash mr-2"></i>Clear All
+                    </button>
+                    <a href="{% url 'crm_mapping' %}" 
+                       class="px-6 py-2 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-lg hover:from-green-700 hover:to-blue-700 transition-all duration-200 transform hover:scale-105">
+                        <i class="fas fa-arrow-right mr-2"></i>Proceed to CRM Mapping
+                    </a>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for model in models %}
+                    {% if model.id in selected_model_ids %}
+                    <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-4 border border-green-200">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center text-white">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-900">{{ model.display_name }}</h4>
+                                <p class="text-sm text-gray-600">{{ model.parameters.count }} parameters</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function selectModel(modelId, modelName) {
+    const formData = new FormData();
+    formData.append('model_id', modelId);
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    
+    fetch('{% url "select_model" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Reload page to update UI
+            location.reload();
+        } else {
+            alert('Error: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Network error occurred');
+    });
+}
+
+function deselectModel(modelId, modelName) {
+    if (confirm(`Are you sure you want to deselect the "${modelName}" model?`)) {
+        const formData = new FormData();
+        formData.append('model_id', modelId);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        fetch('{% url "deselect_model" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Reload page to update UI
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Network error occurred');
+        });
+    }
+}
+
+function clearAllSelections() {
+    if (confirm('Are you sure you want to deselect all models?')) {
+        const selectedModels = document.querySelectorAll('.model-card');
+        let promises = [];
+        
+        selectedModels.forEach(card => {
+            const modelId = card.dataset.modelId;
+            const isSelected = card.querySelector('.selection-status .fa-check-circle');
+            
+            if (isSelected) {
+                const formData = new FormData();
+                formData.append('model_id', modelId);
+                formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+                
+                promises.push(
+                    fetch('{% url "deselect_model" %}', {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                );
+            }
+        });
+        
+        Promise.all(promises)
+            .then(() => {
+                location.reload();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error occurred while clearing selections');
+            });
+    }
+}
+
+// Add CSRF token to page
+document.addEventListener('DOMContentLoaded', function() {
+    if (!document.querySelector('[name=csrfmiddlewaretoken]')) {
+        const token = '{{ csrf_token }}';
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'csrfmiddlewaretoken';
+        input.value = token;
+        document.body.appendChild(input);
+    }
+});
+</script>
+{% endblock %}

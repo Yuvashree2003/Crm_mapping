@@ -1,0 +1,880 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+{% block title %}CRM Mapping - CRM Platform{% endblock %}
+
+{% block content %}
+
+<script>
+document.documentElement.classList.add('js-loading');
+</script>
+<div class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 p-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-8 text-center">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                <i class="fas fa-exchange-alt mr-3"></i>CRM Data Mapping
+            </h1>
+            <p class="text-gray-600 mt-2">Map Salesforce objects to your selected models with our 3-phase process</p>
+        </div>
+        <div class="mb-8">
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6">
+                <div class="flex items-center justify-center">
+                    <div class="flex items-center cursor-pointer" id="phase-1-nav" onclick="showPhase(1)">
+                        <div class="w-12 h-12 rounded-full bg-gradient-to-r from-indigo-500 to-indigo-600 flex items-center justify-center text-white shadow-lg phase-circle active">
+                            <i class="fas fa-cubes text-lg"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="font-semibold text-gray-900">Model Selection</p>
+                            <p class="text-xs text-gray-500">Choose your models</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 mx-8 max-w-32">
+                        <div class="h-1 bg-gray-300 rounded-full progress-line"></div>
+                    </div>
+                    <div class="flex items-center cursor-pointer" id="phase-2-nav" onclick="showPhase(2)">
+                        <div class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white shadow-lg phase-circle">
+                            <i class="fas fa-cloud text-lg"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="font-semibold text-gray-400">Object Selection</p>
+                            <p class="text-xs text-gray-400">Select SF objects</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 mx-8 max-w-32">
+                        <div class="h-1 bg-gray-300 rounded-full progress-line"></div>
+                    </div>
+                    <div class="flex items-center cursor-pointer" id="phase-3-nav" onclick="showPhase(3)">
+                        <div class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white shadow-lg phase-circle">
+                            <i class="fas fa-map text-lg"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="font-semibold text-gray-400">Field Mapping</p>
+                            <p class="text-xs text-gray-400">Map fields</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="phase-1" class="phase-content active">
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 px-6 py-4 text-white">
+                    <h3 class="text-xl font-bold flex items-center">
+                        <i class="fas fa-cubes mr-3"></i>Phase 1: Select Models for Mapping
+                    </h3>
+                    <p class="text-indigo-100 mt-1">Choose which predefined models you want to use for data mapping</p>
+                </div>
+                <div class="p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {% for model in all_models %}
+                        <div class="model-selection-card bg-gradient-to-br from-white to-gray-50 rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-all duration-300 transform hover:scale-105"
+                             data-model-id="{{ model.id }}">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white mr-3">
+                                        <i class="fas fa-cube"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">{{ model.display_name }}</h4>
+                                        <p class="text-xs text-gray-500">{{ model.parameters.count }} parameters</p>
+                                    </div>
+                                </div>
+                                <div class="model-selection-checkbox">
+                                    <input type="checkbox"
+                                           class="w-5 h-5 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 focus:ring-2"
+                                           data-model-id="{{ model.id }}"
+                                           onchange="toggleModelSelection(this)"
+                                           {% if model.id in user_selections|get_item:'model_id' %}checked{% endif %}>
+                                </div>
+                                </div>
+                            
+                            <p class="text-sm text-gray-600 mb-4">{{ model.description }}</p>
+                            
+                            <div class="space-y-2">
+                                <h5 class="text-sm font-medium text-gray-700 flex items-center">
+                                    <i class="fas fa-list mr-2 text-blue-500"></i>Parameters
+                                </h5>
+                                <div class="max-h-32 overflow-y-auto space-y-1">
+                                    {% for param in model.parameters.all|slice:":5" %}
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-gray-600">{{ param.display_name }}</span>
+                                        {% if param.is_required %}
+                                        <span class="bg-red-100 text-red-600 px-1 py-0.5 rounded text-xs">REQ</span>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                    {% if model.parameters.count > 5 %}
+                                    <div class="text-xs text-gray-400">... and {{ model.parameters.count|add:"-5" }} more</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div id="selected-models-summary" class="mt-8 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl p-6 border border-green-200">
+                        <h4 class="font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-check-circle mr-2 text-green-500"></i>Selected Models (<span id="selected-count">0</span>)
+                        </h4>
+                        <div id="selected-models-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            <div class="text-center text-gray-500 py-4">No models selected yet</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 text-center">
+                        <button id="proceed-to-objects" onclick="showPhase(2)"
+                                class="px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-200 transform hover:scale-105 font-medium shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                            <i class="fas fa-arrow-right mr-2"></i>Proceed to Object Selection
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="phase-2" class="phase-content">
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 px-6 py-4 text-white">
+                    <h3 class="text-xl font-bold flex items-center">
+                        <i class="fas fa-cubes mr-3"></i>Phase 2: Select Object for Mapping
+                    </h3>
+                    <p class="text-indigo-100 mt-1">Choose which predefined object you want to use for data mapping</p>
+                </div>
+                <div class="p-8">
+                    <div id="sf-objects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {% if sf_objects_data %}
+                            {% for obj in sf_objects_data %}
+                            <div class="sf-card rounded-xl p-4 border cursor-pointer" data-object="{{ obj.api }}" onclick="selectSfObject('{{ obj.api }}')">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <h5 class="font-bold">{{ obj.name }}</h5>
+                                        <p class="text-xs text-gray-500">{{ obj.api }}</p>
+                                    </div>
+                                    <i class="fas fa-check-circle text-green-500 opacity-0"></i>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="col-span-full text-center py-16 bg-gray-50">No Salesforce objects — connect first.</div>
+                        {% endif %}
+                    </div>
+                    <div class="flex justify-between mt-8">
+                        <button class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"  onclick="showPhase(1)">
+                            Back to Models
+                        </button>
+                        <button class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors"  id="proceed-to-mapping" onclick="showPhase(3)">
+                            Proceed to Mapping
+                        </button>
+                    </div>
+                </div>
+              </div>
+            </div>
+
+        <div id="phase-3" class="phase-content">
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 px-6 py-4 text-white">
+                    <h3 class="text-xl font-bold flex items-center">
+                        <i class="fas fa-cubes mr-3"></i>Phase 3: Map the Models Objects
+                    </h3>
+                    <p class="text-indigo-100 mt-1">Drag and Drop the model parameter with salesforce objects</p>
+                </div>
+                <div class="p-8">
+                  <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                    <div>
+                      <h4 class="text-lg font-semibold">Model Parameters</h4>
+                      <div id="selected-model-parameters" class="mt-4 space-y-3 bg-green-50 rounded-lg p-4 border border-green-200 max-h-96 overflow-y-auto">
+                        </div>
+                    </div>
+                
+                    <div>
+                      <h4 class="text-lg font-semibold">Salesforce Fields</h4>
+                      <div id="selected-sf-fields" class="mt-4 space-y-3 bg-blue-50 rounded-lg p-4 border border-blue-200 max-h-96 overflow-y-auto">
+                        </div>
+                    </div>
+                  </div>
+                  <div class="flex justify-between mt-8">
+                    <button class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" onclick="showPhase(2)">
+                        Back to Objects
+                    </button>
+                    <button class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors" onclick="completeMappingProcess()">Save Mappings</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="addParameterModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl">
+            <div class="bg-gradient-to-r from-green-500 to-blue-500 px-6 py-4 text-white rounded-t-2xl">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-bold flex items-center">
+                        <i class="fas fa-plus mr-3"></i>Add Model Parameter
+                    </h3>
+                    <button onclick="closeAddParameterModal()" class="text-white hover:text-gray-200">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="addParameterForm" class="p-6">
+                {% csrf_token %}
+                <input type="hidden" id="param_model_id" name="model_id">
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Parameter Name</label>
+                        <input type="text" id="param_name" name="parameter_name" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="e.g., custom_field">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Display Name</label>
+                        <input type="text" id="param_display_name" name="parameter_display_name" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                               placeholder="e.g., Custom Field">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Data Type</label>
+                        <select id="param_data_type" name="data_type" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="VARCHAR(255)">Text (Short)</option>
+                            <option value="TEXT">Text (Long)</option>
+                            <option value="INTEGER">Number (Integer)</option>
+                            <option value="DECIMAL">Number (Decimal)</option>
+                            <option value="BOOLEAN">Yes/No (Boolean)</option>
+                            <option value="DATETIME">Date & Time</option>
+                            <option value="DATE">Date Only</option>
+                            <option value="TIME">Time Only</option>
+                            <option value="PHONE">Phone Number</option>
+                            <option value="EMAIL">Email Address</option>
+                            <option value="FILE">File Upload</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="param_is_required" name="is_required"
+                                   class="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500">
+                            <span class="ml-2 text-sm font-medium text-gray-700">Required Field</span>
+                        </label>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description (Optional)</label>
+                        <textarea id="param_description" name="description" rows="3"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                  placeholder="Describe this parameter..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end mt-6 space-x-3">
+                    <button type="button" onclick="closeAddParameterModal()"
+                            class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <i class="fas fa-plus mr-2"></i>Add Parameter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentPhase = 1;
+let selectedModels = new Set({{ user_selections|safe }});
+let selectedSalesforceObjects = new Set();
+let selectedSalesforceObject = null;
+let salesforceObjects = []; // This will be populated from the server-side data
+let currentMappings = {};
+let isConnectedToSalesforce = false;
+let draggedElement = null;
+let draggedData = null;
+let selectedModelId = null;
+let selectedSfObjectApi = null;
+
+
+// Phase Navigation
+function showPhase(phase) {
+    // Hide all phases
+    document.querySelectorAll('.phase-content').forEach(content => {
+        content.classList.remove('active');
+    });
+    
+    // Show selected phase
+    document.getElementById(`phase-${phase}`).classList.add('active');
+    
+    // Update phase circles and progress lines
+    document.querySelectorAll('.phase-circle').forEach((circle, index) => {
+        circle.classList.remove('active', 'bg-gradient-to-r', 'from-indigo-500', 'to-purple-600');
+        circle.classList.add('bg-gray-300');
+        if (index + 1 <= phase) {
+            circle.classList.add('active', 'bg-gradient-to-r', 'from-indigo-500', 'to-purple-600');
+            circle.classList.remove('bg-gray-300');
+        }
+    });
+    
+    document.querySelectorAll('.progress-line').forEach((line, index) => {
+        line.classList.remove('active', 'bg-gradient-to-r', 'from-red-500', 'to-red-600');
+        line.classList.add('bg-gray-300');
+        if (index + 1 < phase) {
+            line.classList.add('active', 'bg-gradient-to-r', 'from-red-500', 'to-red-600');
+            line.classList.remove('bg-gray-300');
+        }
+    });
+    
+    currentPhase = phase;
+    
+    // Phase-specific initialization
+    if (phase === 2) {
+        // We assume the data is already rendered from the server.
+        // We only need to check if a selection exists and update the button.
+        updateMappingProceedButton();
+    } else if (phase === 3) {
+        loadFieldMapping();
+    }
+}
+
+// Phase 1: Model Selection Functions
+function toggleModelSelection(checkbox) {
+    const modelId = checkbox.getAttribute('data-model-id');
+    
+    if (checkbox.checked) {
+        selectedModels.add(modelId);
+    } else {
+        selectedModels.delete(modelId);
+    }
+    
+    updateSelectedModelsSummary();
+    updateProceedButton();
+}
+
+function updateSelectedModelsSummary() {
+    const summaryContainer = document.getElementById('selected-models-list');
+    const countElement = document.getElementById('selected-count');
+    
+    countElement.textContent = selectedModels.size;
+    
+    if (selectedModels.size === 0) {
+        summaryContainer.innerHTML = '<div class="text-center text-gray-500 py-4">No models selected yet</div>';
+        return;
+    }
+    
+    summaryContainer.innerHTML = '';
+    
+    selectedModels.forEach(modelId => {
+        const modelCard = document.querySelector(`[data-model-id="${modelId}"]`);
+        const modelName = modelCard.querySelector('h4').textContent;
+        const paramCount = modelCard.querySelector('p.text-xs').textContent;
+        
+        const summaryItem = document.createElement('div');
+        summaryItem.className = 'bg-white rounded-lg p-3 border border-green-200 flex items-center justify-between';
+        summaryItem.innerHTML = `
+            <div class="flex items-center">
+                <i class="fas fa-cube text-green-500 mr-2"></i>
+                <div>
+                    <span class="font-medium text-gray-900">${modelName}</span>
+                    <div class="text-xs text-gray-500">${paramCount}</div>
+                </div>
+            </div>
+            <button onclick="deselectModel('${modelId}')" class="text-red-500 hover:text-red-700">
+                <i class="fas fa-times"></i>
+            </button>
+        `;
+        summaryContainer.appendChild(summaryItem);
+    });
+}
+
+function deselectModel(modelId) {
+    selectedModels.delete(modelId);
+    const checkbox = document.querySelector(`input[data-model-id="${modelId}"]`);
+    if (checkbox) checkbox.checked = false;
+    updateSelectedModelsSummary();
+    updateProceedButton();
+}
+
+function updateProceedButton() {
+    const proceedBtn = document.getElementById('proceed-to-objects');
+    proceedBtn.disabled = selectedModels.size === 0;
+}
+
+// Phase 2: Object Selection Functions
+// This function replaces the incorrect API call logic.
+function selectSfObject(apiName) {
+    // clear previous visuals and selection
+    document.querySelectorAll('[data-object]').forEach(el => {
+        el.classList.remove('ring-2', 'ring-blue-400');
+        const icon = el.querySelector('i');
+        if (icon) icon.classList.add('opacity-0');
+        selectedSalesforceObjects.delete(el.getAttribute('data-object'));
+    });
+
+    const el = document.querySelector(`[data-object="${apiName}"]`);
+    if (el) {
+        el.classList.add('ring-2', 'ring-blue-400');
+        const icon = el.querySelector('i');
+        if (icon) icon.classList.remove('opacity-0');
+    }
+
+    selectedSfObjectApi = apiName;
+    selectedSalesforceObjects.add(apiName);
+    updateMappingProceedButton();
+}
+
+
+function updateMappingProceedButton() {
+    const proceedBtn = document.getElementById('proceed-to-mapping');
+    proceedBtn.disabled = !(selectedModels.size > 0 && selectedSalesforceObjects.size > 0);
+}
+
+// Phase 3: Field Mapping Functions
+async function loadFieldMapping() {
+    // Check if at least one model and one object are selected
+    if (selectedModels.size === 0 || selectedSalesforceObjects.size === 0) {
+        const mp = document.getElementById('selected-model-parameters');
+        const sf = document.getElementById('selected-sf-fields');
+        mp.innerHTML = '<div class="py-6 text-center text-gray-500">No models selected. Go back to Phase 1.</div>';
+        sf.innerHTML = '<div class="py-6 text-center text-gray-500">No Salesforce objects selected. Go back to Phase 2.</div>';
+        return;
+    }
+
+    const firstModelId = Array.from(selectedModels)[0];
+    const firstSfObjectApi = Array.from(selectedSalesforceObjects)[0];
+
+    // Show loading placeholders
+    const mp = document.getElementById('selected-model-parameters');
+    const sf = document.getElementById('selected-sf-fields');
+    mp.innerHTML = '<div class="py-6 text-center text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading parameters...</div>';
+    sf.innerHTML = '<div class="py-6 text-center text-gray-500"><i class="fas fa-spinner fa-spin"></i> Loading fields...</div>';
+
+    try {
+        // Fetch model parameters
+        const resp1 = await fetch(`/get-model-parameters/?model_id=${firstModelId}`);
+        const data1 = await resp1.json();
+        const params = data1.parameters || [];
+
+        // Fetch SF fields
+        const resp2 = await fetch(`/get-sf-object-fields/?object_api_name=${firstSfObjectApi}`);
+        const data2 = await resp2.json();
+        const fields = data2.fields || [];
+
+        // Render model parameters
+        mp.innerHTML = '';
+        params.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'parameter-item parameter-drop-zone bg-white rounded-lg p-3 border border-gray-200';
+            div.setAttribute('data-parameter-id', p.id);
+            div.setAttribute('data-parameter-name', p.name);
+            div.setAttribute('data-model-id', firstModelId); // Add model ID
+            div.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div>
+                        <div class="font-medium">${p.display_name}</div>
+                        <div class="text-xs text-gray-500">${p.name} • ${p.data_type}</div>
+                    </div>
+                    ${p.is_required ? '<span class="text-xs text-red-600">REQUIRED</span>' : ''}
+                </div>
+                <div class="mapping-status text-xs text-gray-500 mt-2">Drop field here</div>
+            `;
+            // attach drop listeners
+            div.addEventListener('dragover', handleDragOver);
+            div.addEventListener('drop', handleDrop);
+            div.addEventListener('dragenter', handleDragEnter);
+            div.addEventListener('dragleave', handleDragLeave);
+
+            mp.appendChild(div);
+        });
+
+        // render sf fields (draggable)
+        sf.innerHTML = '';
+        fields.forEach(f => {
+            const div = document.createElement('div');
+            div.className = 'sf-field bg-blue-100 hover:bg-blue-200 rounded-lg p-3 border border-blue-300 cursor-move';
+            div.setAttribute('draggable', 'true');
+            div.setAttribute('data-field-api', f.name);
+            div.setAttribute('data-field-label', f.label);
+            div.setAttribute('data-field-type', f.type);
+            div.addEventListener('dragstart', handleDragStart);
+            div.addEventListener('dragend', handleDragEnd);
+            div.innerHTML = `
+                <div class="font-medium">${f.label}</div>
+                <div class="text-xs text-gray-600">${f.name} • ${f.type}</div>
+            `;
+            sf.appendChild(div);
+        });
+
+    } catch (err) {
+        mp.innerHTML = `<div class="text-red-500 py-4">Error loading parameters</div>`;
+        sf.innerHTML = `<div class="text-red-500 py-4">Error loading fields</div>`;
+        console.error(err);
+    }
+}
+
+// Drag and Drop Event Handlers
+function handleDragStart(e) {
+    draggedElement = e.currentTarget;
+    draggedData = {
+        sfField: e.currentTarget.getAttribute('data-field-api'),
+        sfLabel: e.currentTarget.getAttribute('data-field-label'),
+        sfType: e.currentTarget.getAttribute('data-field-type')
+    };
+    
+    e.currentTarget.style.opacity = '0.5';
+    e.currentTarget.classList.add('transform', 'rotate-3', 'scale-105');
+    
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', draggedData.sfField);
+}
+
+function handleDragEnd(e) {
+    e.currentTarget.style.opacity = '';
+    e.currentTarget.classList.remove('transform', 'rotate-3', 'scale-105');
+    draggedElement = null;
+    draggedData = null;
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    return false;
+}
+
+function handleDragEnter(e) {
+    e.preventDefault();
+    if (e.currentTarget.classList.contains('parameter-drop-zone')) {
+        e.currentTarget.classList.add('bg-green-200', 'border-green-500', 'scale-105');
+        e.currentTarget.classList.remove('bg-gray-50', 'border-gray-300');
+    }
+}
+
+function handleDragLeave(e) {
+    if (e.currentTarget.classList.contains('parameter-drop-zone')) {
+        e.currentTarget.classList.remove('bg-green-200', 'border-green-500', 'scale-105');
+        e.currentTarget.classList.add('bg-gray-50', 'border-gray-300');
+    }
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const dropTarget = e.currentTarget;
+    dropTarget.classList.remove('bg-green-200', 'border-green-500', 'scale-105');
+    dropTarget.classList.add('bg-gray-50', 'border-gray-300');
+    
+    if (!dropTarget.classList.contains('parameter-drop-zone') || !draggedData) {
+        return false;
+    }
+    
+    const modelId = dropTarget.getAttribute('data-model-id');
+    const parameterId = dropTarget.getAttribute('data-parameter-id');
+    const parameterName = dropTarget.getAttribute('data-parameter-name');
+    const parameterDisplay = dropTarget.getAttribute('data-parameter-display');
+    
+    // Create mapping
+    createFieldMapping(draggedData, {
+        modelId: modelId,
+        parameterId: parameterId,
+        parameterName: parameterName,
+        parameterDisplay: parameterDisplay
+    }, dropTarget);
+    
+    return false;
+}
+
+async function createFieldMapping(sfField, parameter, dropTarget) {
+    // We get the selected object from the global variable
+    const selectedSfObjectApi = Array.from(selectedSalesforceObjects)[0];
+    if (!selectedSfObjectApi) {
+        alert('Please select a Salesforce object first');
+        return;
+    }
+    
+    const mappingKey = `${sfField.sfField}_${parameter.parameterId}`;
+    
+    currentMappings[mappingKey] = {
+        sfObjectApi: selectedSfObjectApi,
+        sfField: sfField,
+        parameter: parameter,
+        timestamp: new Date().toISOString()
+    };
+    
+    dropTarget.classList.remove('bg-gray-50', 'border-gray-300');
+    dropTarget.classList.add('bg-green-100', 'border-green-400');
+    dropTarget.querySelector('.mapping-status').innerHTML = `
+        <i class="fas fa-check mr-1 text-green-600"></i>Mapped to ${sfField.sfLabel}
+        <button onclick="removeMapping('${mappingKey}', this)" class="ml-2 text-red-500 hover:text-red-700">
+            <i class="fas fa-times"></i>
+        </button>
+    `;
+    
+    try {
+        const formData = new FormData();
+        formData.append('sf_object_api_name', selectedSfObjectApi);
+        formData.append('sf_field_api_name', sfField.sfField);
+        formData.append('sf_field_name', sfField.sfLabel);
+        formData.append('sf_field_type', sfField.sfType);
+        formData.append('model_id', parameter.modelId);
+        formData.append('parameter_id', parameter.parameterId);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        const response = await fetch('/save-field-mapping/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            currentMappings[mappingKey].mappingId = result.mapping_id;
+            currentMappings[mappingKey].fieldRowId = result.field_row_id;
+            currentMappings[mappingKey].metadata = result.metadata;
+            
+            console.log('Mapping saved successfully:', result);
+        } else {
+            console.error('Error saving mapping:', result.error);
+            dropTarget.classList.remove('bg-green-100', 'border-green-400');
+            dropTarget.classList.add('bg-gray-50', 'border-gray-300');
+            dropTarget.querySelector('.mapping-status').innerHTML = `
+                <i class="fas fa-mouse-pointer mr-1"></i>Drop Salesforce field here
+            `;
+            delete currentMappings[mappingKey];
+        }
+    } catch (error) {
+        console.error('Network error:', error);
+    }
+}
+
+function removeMapping(mappingKey, buttonElement) {
+    if (confirm('Are you sure you want to remove this mapping?')) {
+        const mapping = currentMappings[mappingKey];
+        
+        if (mapping && mapping.mappingId) {
+            fetch(`/delete-field-mapping/${mapping.mappingId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            }).then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    console.log('Mapping deleted from backend');
+                } else {
+                    console.error('Error deleting mapping:', result.error);
+                }
+            });
+        }
+        
+        delete currentMappings[mappingKey];
+        
+        const dropZone = buttonElement.closest('.parameter-drop-zone');
+        dropZone.classList.remove('bg-green-100', 'border-green-400');
+        dropZone.classList.add('bg-gray-50', 'border-gray-300');
+        dropZone.querySelector('.mapping-status').innerHTML = `
+            <i class="fas fa-mouse-pointer mr-1"></i>Drop Salesforce field here
+        `;
+    }
+}
+
+function updateMappingsDisplay() {
+    // This function seems to be for a different UI element not present in the provided HTML.
+    // I've kept it here but it's not being called.
+}
+
+function completeMappingProcess() {
+    if (Object.keys(currentMappings).length === 0) {
+        alert('Please create at least one mapping before completing the process.');
+        return;
+    }
+    
+    const summary = `
+Mapping Process Summary:
+- Selected Models: ${selectedModels.size}
+- Selected Salesforce Objects: ${selectedSalesforceObjects.size}
+- Total Mappings: ${Object.keys(currentMappings).length}
+
+The mapping metadata has been saved.
+
+Process completed successfully!
+    `;
+    
+    alert(summary);
+}
+
+// Add Parameter Modal Functions
+function openAddParameterModal() {
+    if (selectedModels.size === 0) {
+        alert('Please select at least one model first');
+        return;
+    }
+    
+    const firstModelId = Array.from(selectedModels)[0];
+    document.getElementById('param_model_id').value = firstModelId;
+    document.getElementById('addParameterModal').classList.remove('hidden');
+}
+
+function closeAddParameterModal() {
+    document.getElementById('addParameterModal').classList.add('hidden');
+    document.getElementById('addParameterForm').reset();
+}
+
+document.getElementById('addParameterForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    
+    try {
+        const response = await fetch('/add-model-parameter/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            alert(result.message);
+            closeAddParameterModal();
+            await loadModelParameters();
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Network error occurred');
+    }
+});
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    showPhase(1);
+    updateSelectedModelsSummary();
+    
+    // Initialize model selections based on existing user selections
+    {% for selection in user_selections %}
+    selectedModels.add('{{ selection.model.id }}');
+    const checkbox = document.querySelector(`input[data-model-id="{{ selection.model.id }}"]`);
+    if (checkbox) checkbox.checked = true;
+    {% endfor %}
+    
+    updateSelectedModelsSummary();
+    updateProceedButton();
+});
+</script>
+
+<style>
+.phase-circle.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6) !important;
+    box-shadow: 0 4px 15px 0 rgba(99, 102, 241, 0.4);
+}
+
+.phase-content {
+    display: none;
+}
+
+.phase-content.active {
+    display: block;
+}
+
+.progress-line.active {
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    animation: progress-flow 2s infinite;
+}
+
+@keyframes progress-flow {
+    0% { background-position: -100% 0; }
+    100% { background-position: 100% 0; }
+}
+
+.sf-object:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.sf-field {
+    transition: all 0.3s ease;
+}
+
+.sf-field:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+}
+
+.parameter-drop-zone {
+    transition: all 0.3s ease;
+}
+
+.parameter-drop-zone:hover {
+    transform: translateY(-1px);
+}
+
+.parameter-drop-zone.drag-over {
+    background-color: #dcfce7 !important;
+    border-color: #16a34a !important;
+    transform: scale(1.05);
+}
+
+.mapping-item {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.model-selection-card {
+    transition: all 0.3s ease;
+}
+
+.model-selection-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+}
+
+.object-selection-indicator {
+    transition: opacity 0.3s ease;
+}
+
+/* Drag and drop visual feedback */
+.sf-field.dragging {
+    opacity: 0.5;
+    transform: rotate(5deg) scale(1.1);
+    z-index: 1000;
+}
+
+.parameter-drop-zone.drag-over {
+    background-color: #dcfce7 !important;
+    border-color: #16a34a !important;
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+}
+
+/* Smooth transitions for all interactive elements */
+* {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+</style>
+{% endblock %}

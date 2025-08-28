@@ -1,0 +1,12 @@
+{
+  "created_date": "2025-08-11T08:57:38.654543+00:00",
+  "sf_object_display": "Lead",
+  "sf_field_display": "Company",
+  "sf_field_type": "string",
+  "model_display": "Lead",
+  "parameter_display": "Company",
+  "parameter_data_type": "VARCHAR(255)",
+  "field_row_id": "5bd529d6",
+  "user_id": 1,
+  "username": "aakash"
+}

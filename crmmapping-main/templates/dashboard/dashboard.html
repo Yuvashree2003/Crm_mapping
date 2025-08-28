@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CRM Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                        <i class="fas fa-tachometer-alt mr-3"></i>Dashboard
+                    </h1>
+                    <p class="text-gray-600 mt-2">Welcome back, {{ user.username }}! Here's your CRM overview.</p>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <div class="bg-white/70 backdrop-blur-sm rounded-full px-4 py-2 border border-white/20 shadow-lg">
+                        <span class="text-sm font-medium text-gray-700">
+                            <i class="fas fa-calendar mr-2 text-blue-500"></i>
+                            {{ current_date|date:"F d, Y" }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+                        <i class="fas fa-cubes text-lg"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Selected Models</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ selected_models_count }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-gradient-to-r from-green-500 to-green-600 text-white">
+                        <i class="fas fa-layer-group text-lg"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Available Models</p>
+                        <p class="text-2xl font-bold text-gray-900">{{ total_models_count }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-gradient-to-r from-purple-500 to-purple-600 text-white">
+                        <i class="fas fa-cloud text-lg"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">CRM Status</p>
+                        <p class="text-lg font-bold text-gray-900">
+                            {% if user_profile.selected_org %}Connected{% else %}Disconnected{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 hover:shadow-2xl transition-all duration-300">
+                <div class="flex items-center">
+                    <div class="p-3 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 text-white">
+                        <i class="fas fa-clock text-lg"></i>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Last Login</p>
+                        <p class="text-sm font-bold text-gray-900">
+                            {% if user_profile.last_login %}
+                                {{ user_profile.last_login|date:"m/d/Y" }}
+                            {% else %}
+                                First time
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8">
+            <!-- User Profile Card -->
+            <div class="xl:col-span-1">
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6 h-fit">
+                    <div class="flex items-center space-x-4 mb-6">
+                        <div class="h-16 w-16 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center text-white text-xl font-bold">
+                            {{ user.username|first|upper }}
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-900">{{ user.username }}</h3>
+                            <p class="text-gray-600">{{ user.email }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                            <span class="text-gray-600 flex items-center">
+                                <i class="fas fa-calendar-plus mr-2 text-blue-500"></i>
+                                Member since
+                            </span>
+                            <span class="font-medium">{{ user.date_joined|date:"F Y" }}</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                            <span class="text-gray-600 flex items-center">
+                                <i class="fas fa-cloud mr-2 text-purple-500"></i>
+                                CRM Org
+                            </span>
+                            <span class="font-medium">
+                                {% if user_profile.selected_org %}
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">{{ user_profile.selected_org }}</span>
+                                {% else %}
+                                    <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs">Not Set</span>
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between py-2 border-b border-gray-100">
+                            <span class="text-gray-600 flex items-center">
+                                <i class="fas fa-cubes mr-2 text-green-500"></i>
+                                Selected Models
+                            </span>
+                            <span class="font-medium">{{ selected_models_count }} of {{ total_models_count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Quick Actions -->
+            <div class="xl:col-span-2 space-y-6">
+                <!-- Recent Activities -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-xl font-bold text-gray-900 flex items-center">
+                            <i class="fas fa-clock mr-3 text-blue-500"></i>Recent Activity
+                        </h3>
+                        <span class="text-sm text-gray-500">Last 5 activities</span>
+                    </div>
+                    
+                    {% if recent_activities %}
+                        <div class="space-y-4">
+                            {% for activity in recent_activities %}
+                            <div class="flex items-start space-x-4 p-4 bg-gray-50/50 rounded-xl hover:bg-gray-100/50 transition-colors">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center
+                                        {% if activity.status == 'success' %}bg-green-100 text-green-600
+                                        {% elif activity.status == 'failure' %}bg-red-100 text-red-600
+                                        {% else %}bg-yellow-100 text-yellow-600{% endif %}">
+                                        {% if activity.activity_type == 'login' %}
+                                            <i class="fas fa-sign-in-alt"></i>
+                                        {% elif activity.activity_type == 'model' %}
+                                            <i class="fas fa-cubes"></i>
+                                        {% elif activity.activity_type == 'crm' %}
+                                            <i class="fas fa-cloud"></i>
+                                        {% elif activity.activity_type == 'mapping' %}
+                                            <i class="fas fa-exchange-alt"></i>
+                                        {% else %}
+                                            <i class="fas fa-circle"></i>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-medium text-gray-900">{{ activity.title }}</p>
+                                    {% if activity.description %}
+                                    <p class="text-xs text-gray-500 mt-1">{{ activity.description }}</p>
+                                    {% endif %}
+                                    <p class="text-xs text-gray-400 mt-1">{{ activity.created_at|date:"m/d/Y \a\t g:i A" }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-12">
+                            <i class="fas fa-history text-gray-300 text-4xl mb-4"></i>
+                            <p class="text-gray-500 text-lg">No recent activities</p>
+                            <p class="text-gray-400 text-sm">Start by selecting models or setting up CRM integration</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                        <i class="fas fa-rocket mr-3 text-purple-500"></i>Quick Actions
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <a href="{% url 'models' %}" class="group p-4 bg-gradient-to-br from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 rounded-xl transition-all duration-300 transform hover:scale-105">
+                            <div class="text-center">
+                                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-blue-500 text-white mb-3 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-cubes text-xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-gray-900">Model Selection</h4>
+                                <p class="text-xs text-gray-600 mt-1">Choose data models</p>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'crm' %}" class="group p-4 bg-gradient-to-br from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 rounded-xl transition-all duration-300 transform hover:scale-105">
+                            <div class="text-center">
+                                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-purple-500 text-white mb-3 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-cloud text-xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-gray-900">CRM Login</h4>
+                                <p class="text-xs text-gray-600 mt-1">Connect Salesforce</p>
+                            </div>
+                        </a>
+
+                        <a href="{% url 'crm_mapping' %}" class="group p-4 bg-gradient-to-br from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 rounded-xl transition-all duration-300 transform hover:scale-105">
+                            <div class="text-center">
+                                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-500 text-white mb-3 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-exchange-alt text-xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-gray-900">CRM Mapping</h4>
+                                <p class="text-xs text-gray-600 mt-1">Map data fields</p>
+                            </div>
+                        </a>
+
+                        <div class="group p-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl opacity-60 cursor-not-allowed">
+                            <div class="text-center">
+                                <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-gray-400 text-white mb-3">
+                                    <i class="fas fa-chart-line text-xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-gray-900">Analytics</h4>
+                                <p class="text-xs text-gray-600 mt-1">Coming soon...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

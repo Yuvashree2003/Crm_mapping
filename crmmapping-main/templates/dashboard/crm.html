@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}CRM Login - CRM Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-purple-50 via-white to-blue-50 p-6">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Section -->
+        <div class="mb-8 text-center">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                <i class="fas fa-cloud mr-3"></i>Salesforce Integration
+            </h1>
+            <p class="text-gray-600 mt-2">Connect to your Salesforce organization to enable data integration</p>
+        </div>
+
+        <!-- CRM Login Form -->
+        <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 overflow-hidden">
+            <div class="bg-gradient-to-r from-purple-500 to-blue-500 px-6 py-4 text-white">
+                <h3 class="text-xl font-bold flex items-center">
+                    <i class="fas fa-sign-in-alt mr-3"></i>Salesforce Authentication
+                </h3>
+                <p class="text-purple-100 mt-1">Enter your Salesforce credentials to establish connection</p>
+            </div>
+            
+            <div class="p-8">
+                <form id="salesforce-login-form" class="space-y-6">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="sf_username" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-user mr-2 text-purple-500"></i>Username
+                            </label>
+                            <input type="text" id="sf_username" name="sf_username" required
+                                   value="{{ user_profile.salesforce_username|default:'' }}"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                                   placeholder="user@company.com">
+                        </div>
+                        
+                        <div>
+                            <label for="sf_password" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-lock mr-2 text-purple-500"></i>Password
+                            </label>
+                            <input type="password" id="sf_password" name="sf_password" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                                   placeholder="Enter your password">
+                        </div>
+                        
+                        <div>
+                            <label for="sf_token" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-key mr-2 text-purple-500"></i>Security Token
+                            </label>
+                            <input type="password" id="sf_token" name="sf_token" required
+                                   value="{{ user_profile.salesforce_token|default:'' }}"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200"
+                                   placeholder="Enter security token">
+                        </div>
+                        
+                        <div>
+                            <label for="org_type" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-cloud mr-2 text-purple-500"></i>Organization Type
+                            </label>
+                            <select id="org_type" name="org_type" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-200">
+                                <option value="">Select Organization Type</option>
+                                <option value="DEV" {% if user_profile.selected_org == 'DEV' %}selected{% endif %}>DEV Org</option>
+                                <option value="TEST" {% if user_profile.selected_org == 'TEST' %}selected{% endif %}>Test Org</option>
+                                <option value="QA" {% if user_profile.selected_org == 'QA' %}selected{% endif %}>Q&A Org</option>
+                                <option value="SANDBOX" {% if user_profile.selected_org == 'SANDBOX' %}selected{% endif %}>Sandbox Org</option>
+                                <option value="PRODUCTION" {% if user_profile.selected_org == 'PRODUCTION' %}selected{% endif %}>Production Org</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Connection Status -->
+                    <div id="connection-status" class="mt-8 p-6 bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="flex items-center justify-center text-gray-500">
+                            <i class="fas fa-plug mr-2"></i>
+                            <span>Ready to connect to Salesforce</span>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center space-x-4 pt-6">
+                        <button type="submit" id="connect-btn"
+                                class="px-8 py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105 font-medium shadow-lg">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Connect to Salesforce
+                        </button>
+                        
+                        <a href="{% url 'crm_mapping' %}" 
+                           class="px-8 py-3 bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white rounded-lg transition-all duration-200 transform hover:scale-105 font-medium shadow-lg">
+                            <i class="fas fa-arrow-right mr-2"></i>Go to CRM Mapping
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Connection Instructions -->
+        <div class="mt-8 bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl border border-white/20 p-8">
+            <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                <i class="fas fa-info-circle mr-3 text-blue-500"></i>Connection Instructions
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-key mr-2 text-purple-500"></i>How to get your Security Token
+                    </h4>
+                    <ol class="text-sm text-gray-600 space-y-2">
+                        <li>1. Log in to your Salesforce account</li>
+                        <li>2. Click on your profile picture (top-right)</li>
+                        <li>3. Select "Settings" from the dropdown</li>
+                        <li>4. In the left sidebar, click "Reset My Security Token"</li>
+                        <li>5. Click "Reset Security Token" button</li>
+                        <li>6. Check your email for the new token</li>
+                    </ol>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i class="fas fa-cloud mr-2 text-blue-500"></i>Organization Types
+                    </h4>
+                    <div class="text-sm text-gray-600 space-y-2">
+                        <div><strong>Production:</strong> Live Salesforce environment</div>
+                        <div><strong>Sandbox:</strong> Testing environment copy of production</div>
+                        <div><strong>DEV:</strong> Development environment</div>
+                        <div><strong>Test/QA:</strong> Quality assurance environments</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Enhanced Salesforce Login with AJAX
+document.getElementById('salesforce-login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const connectBtn = document.getElementById('connect-btn');
+    const status = document.getElementById('connection-status');
+    
+    // Show loading state
+    connectBtn.disabled = true;
+    connectBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Connecting...';
+    
+    status.innerHTML = `
+        <div class="flex items-center justify-center space-x-2">
+            <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-500"></div>
+            <p class="text-purple-600">Connecting to Salesforce...</p>
+        </div>
+    `;
+    
+    // Make AJAX request
+    fetch('/salesforce-login/', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Success - show success message
+            status.innerHTML = `
+                <div class="flex items-center justify-center space-x-2 text-green-600">
+                    <i class="fas fa-check-circle text-2xl"></i>
+                    <div class="text-center">
+                        <p class="font-semibold">${data.message}</p>
+                        <p class="text-sm">Connected as: ${data.user_info.name} (${data.user_info.org_type})</p>
+                        <p class="text-sm text-gray-500 mt-2">You can now proceed to CRM Mapping</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            // Error - show error message
+            status.innerHTML = `
+                <div class="flex items-center justify-center space-x-2 text-red-600">
+                    <i class="fas fa-exclamation-triangle text-2xl"></i>
+                    <div class="text-center">
+                        <p class="font-semibold">Connection Failed</p>
+                        <p class="text-sm">${data.error}</p>
+                    </div>
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        status.innerHTML = `
+            <div class="flex items-center justify-center space-x-2 text-red-600">
+                <i class="fas fa-exclamation-triangle text-2xl"></i>
+                <div class="text-center">
+                    <p class="font-semibold">Connection Error</p>
+                    <p class="text-sm">Network error occurred. Please try again.</p>
+                </div>
+            </div>
+        `;
+    })
+    .finally(() => {
+        // Reset button state
+        connectBtn.disabled = false;
+        connectBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Connect to Salesforce';
+    });
+});
+</script>
+{% endblock %}

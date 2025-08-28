@@ -1,0 +1,12 @@
+{
+  "created_date": "2025-08-11T09:11:05.335409+00:00",
+  "sf_object_display": "wecare__c",
+  "sf_field_display": "wecare Name",
+  "sf_field_type": "string",
+  "model_display": "Lead",
+  "parameter_display": "Last Name",
+  "parameter_data_type": "VARCHAR(255)",
+  "field_row_id": "5468dbe8",
+  "user_id": 1,
+  "username": "aakash"
+}

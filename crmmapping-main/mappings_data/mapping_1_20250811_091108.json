@@ -1,0 +1,12 @@
+{
+  "created_date": "2025-08-11T09:11:08.335902+00:00",
+  "sf_object_display": "wecare__c",
+  "sf_field_display": "Created By ID",
+  "sf_field_type": "reference",
+  "model_display": "Lead",
+  "parameter_display": "Email",
+  "parameter_data_type": "EMAIL",
+  "field_row_id": "06524afa",
+  "user_id": 1,
+  "username": "aakash"
+}
